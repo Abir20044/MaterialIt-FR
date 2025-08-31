@@ -1,0 +1,245 @@
+
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap');
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Poppins', 'Segoe UI', sans-serif;
+    background: linear-gradient(135deg, #512f6e, #FF00C8);
+    color: #333;
+    min-height: 100vh;
+}
+
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px 40px;
+    background: transparent;
+    color: white;
+}
+
+header .logo {
+    height: 100px;
+    margin-left: 20px;
+}
+
+nav a {
+    margin: 0 10px;
+    text-decoration: none;
+    color: white;
+    font-weight: 500;
+}
+
+.lang, .theme-toggle {
+    margin-left: 20px;
+    cursor: pointer;
+}
+
+main {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 60px 20px;
+}
+
+.login-box {
+    background: #fff;
+    border-radius: 20px;
+    padding: 40px 30px;
+    width: 100%;
+    max-width: 450px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+    margin-top: 40px;
+}
+
+.login-box h1 {
+    text-align: center;
+    color: #222;
+    margin-bottom: 30px;
+}
+
+form label {
+    display: flex;
+    align-items: center;
+    margin-bottom: 20px;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    padding: 10px;
+}
+
+form .icon {
+    width: 20px;
+    margin-right: 10px;
+}
+
+form input[type="text"],
+form input[type="password"] {
+    border: none;
+    outline: none;
+    width: 100%;
+    font-size: 16px;
+}
+
+.options {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.9em;
+    margin-bottom: 20px;
+}
+
+button[type="submit"] {
+    width: 100%;
+    background: linear-gradient(to right, #a000ff, #e100ff);
+    color: white;
+    border: none;
+    padding: 12px;
+    border-radius: 12px;
+    font-size: 1rem;
+    cursor: pointer;
+    margin-bottom: 20px;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+    transition: 0.3s ease;
+}
+
+button[type="submit"]:hover {
+    background: linear-gradient(to right, #8c00e8, #c300d7);
+}
+
+.alt-login button {
+    width: 48%;
+    background: #f3f3f3;
+    border: none;
+    padding: 10px;
+    border-radius: 8px;
+    margin: 0 1%;
+    cursor: pointer;
+    transition: 0.3s ease;
+}
+
+.alt-login {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 15px;
+}
+
+.error-msg {
+    color: red;
+    font-size: 0.9rem;
+    margin-bottom: 15px;
+}
+
+.captcha {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.captcha input[type="text"] {
+    width: 40%;
+    padding: 10px;
+    font-weight: bold;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    text-align: center;
+}
+
+.captcha img {
+    width: 24px;
+    cursor: pointer;
+}
+
+.register {
+    text-align: left;
+    font-size: 0.95em;
+}
+
+.register p {
+    font-weight: 600;
+    margin-bottom: 5px;
+}
+
+.register ul {
+    margin-left: 20px;
+    margin-bottom: 10px;
+}
+
+.register button {
+    background-color: #ff0099;
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+footer {
+    text-align: center;
+    color: white;
+    padding: 30px 20px;
+    font-size: 0.9rem;
+}
+
+footer .social img {
+    width: 24px;
+    margin: 0 10px;
+    vertical-align: middle;
+}
+
+
+/* Footer corrections and icon alignment */
+footer {
+    text-align: center;
+    color: white;
+    padding: 30px 20px 10px;
+    font-size: 0.9rem;
+    background: transparent;
+}
+
+footer p {
+    margin-bottom: 10px;
+}
+
+footer .social {
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+    margin-top: 10px;
+}
+
+footer .social img {
+    width: 26px;
+    height: 26px;
+    object-fit: contain;
+    filter: brightness(0) invert(1);
+}
+
+/* Captcha layout correction */
+.captcha {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+.captcha input[type="text"] {
+    width: 45%;
+    padding: 10px;
+    font-weight: bold;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    text-align: center;
+    background-color: #fff;
+}
+
+.captcha img {
+    width: 24px;
+    height: 24px;
+    cursor: pointer;
+}

@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Dashboard Admin</title>
+  <link rel="stylesheet" href="test 2.css" />
+</head>
+<body>
+  <header>
+    <h1>Dashboard Admin</h1>
+    <nav>
+      <button onclick="showSection('dashboard')">Accueil</button>
+      <button onclick="showSection('technicians')">Techniciens</button>
+    </nav>
+  </header>
+
+  <div id="dashboard" class="section">
+    <h2>Bienvenue</h2>
+    <p>Ici se trouvent les infos du tableau de bord principal...</p>
+  </div>
+
+  <div id="technicians" class="section" style="display: none;">
+    <h2>Liste des Techniciens</h2>
+    <button class="btn" onclick="toggleForm()">+ Ajouter un technicien</button>
+
+    <div id="technicianForm" class="form-container" style="display: none;">
+      <h3>Nouveau technicien</h3>
+      <form>
+        <input type="text" placeholder="Nom" required>
+        <input type="text" placeholder="Prénom" required>
+        <input type="email" placeholder="Email" required>
+        <input type="password" placeholder="Mot de passe" required>
+        <button type="submit" class="btn">Valider</button>
+        <button type="button" class="btn cancel" onclick="toggleForm()">Annuler</button>
+      </form>
+    </div>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Nom</th>
+          <th>Prénom</th>
+          <th>Email</th>
+          <th>Matériels Affectés</th>
+          <th>Dernière Affectation</th>
+          <th>Statut</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Bennani</td>
+          <td>Omar</td>
+          <td>omar.bennani@example.com</td>
+          <td>5</td>
+          <td>2025-07-15</td>
+          <td><span class="status green">Actif</span></td>
+        </tr>
+        <tr>
+          <td>Ali</td>
+          <td>Fatima</td>
+          <td>fatima.ali@example.com</td>
+          <td>2</td>
+          <td>2025-07-10</td>
+          <td><span class="status red">Inactif</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <script>
+    function showSection(id) {
+      document.querySelectorAll('.section').forEach(el => el.style.display = 'none');
+      document.getElementById(id).style.display = 'block';
+    }
+
+    function toggleForm() {
+      const form = document.getElementById('technicianForm');
+      form.style.display = form.style.display === 'none' ? 'block' : 'none';
+    }
+  </script>
+</body>
+</html>

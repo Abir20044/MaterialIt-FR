@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard Admin</title>
+  <link rel="stylesheet" href="ADD CSS 2.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <div class="container">
+    <aside class="sidebar">
+      <div class="profile">
+        <div class="icon">👤</div>
+        <div class="role">Admin</div>
+      </div>
+      <nav>
+        <a href="#" class="active">Tableau de bord</a>
+        <a href="#">Liste des matériels</a>
+        <a href="#">Techniciens</a>
+        <a href="#">Historique</a>
+        <a href="#">Statistiques</a>
+      </nav>
+    </aside>
+
+    <main class="dashboard">
+      <h1>Tableau de bord</h1>
+
+      <div class="cards">
+        <div class="card">Total du matériel<br /><strong>125</strong></div>
+        <div class="card">Matériel en prêt<br /><strong>25</strong></div>
+        <div class="card warning">Matériel non restitué<br /><strong>5</strong></div>
+      </div>
+
+      <div class="graphs">
+        <div class="chart-block">
+          <h3>État du stock</h3>
+          <canvas id="stockChart"></canvas>
+        </div>
+
+        <div class="chart-block">
+          <h3>Matériel par technicien</h3>
+          <canvas id="technicianChart"></canvas>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button class="btn">+ Ajouter un nouveau matériel</button>
+        <button class="btn">+ Nouvelle affectation</button>
+        <button class="btn">📄 Générer rapport PDF/Excel</button>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const stockChart = new Chart(document.getElementById('stockChart'), {
+      type: 'doughnut',
+      data: {
+        labels: ['Bon', 'Usé', 'En panne'],
+        datasets: [{
+          label: 'État',
+          data: [64, 12, 24],
+          backgroundColor: ['#4f82f7', '#f7c948', '#f75555']
+        }]
+      },
+      options: {
+        responsive: true,
+        plugins: {
+          legend: { position: 'bottom' }
+        }
+      }
+    });
+
+    const technicianChart = new Chart(document.getElementById('technicianChart'), {
+      type: 'bar',
+      data: {
+        labels: ['Ahmed', 'Léa', 'Julien', 'Sophie'],
+        datasets: [
+          {
+            label: 'Bon',
+            data: [8, 12, 9, 11],
+            backgroundColor: '#4f82f7'
+          },
+          {
+            label: 'Usé',
+            data: [4, 7, 13, 8],
+            backgroundColor: '#f7c948'
+          },
+          {
+            label: 'En panne',
+            data: [3, 5, 6, 22],
+            backgroundColor: '#f75555'
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        scales: {
+          y: {
+            beginAtZero: true
+          }
+        }
+      }
+    });
+  </script>
+</body>
+</html>

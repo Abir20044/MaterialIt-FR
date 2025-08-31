@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Connexion inwi</title>
+    <link rel="stylesheet" href="style index.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        .error-msg {
+            display: none;
+            color: red;
+            margin-top: 10px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <img src="logo_inwi.png" alt="logo inwi" class="logo">
+        <nav>
+            <a href="#">Accueil</a>
+            <a href="#">Aide</a>
+            <a href="#">FAQ</a>
+            <a href="#">Contact</a>
+            <a href="#" class="lang">Français</a>
+            <span class="theme-toggle">🌙</span>
+        </nav>
+    </header>
+
+    <main>
+        <div class="login-box">
+            <h1>Connexion à votre espace inwi</h1>
+            <form>
+                <label for="email">
+                    <img src="icon-email.png" alt="email icon" class="icon">
+                    <input type="text" id="email" placeholder="Adresse e-mail ou numéro de téléphone" required>
+                </label>
+
+                <label for="password">
+                    <img src="icon-password.png" alt="lock icon" class="icon">
+                    <input type="password" id="password" placeholder="Mot de passe" required>
+                </label>
+
+                <div class="options">
+                    <label><input type="checkbox"> Se souvenir de moi</label>
+                
+                </div>
+
+                <button type="submit" id="loginBtn">Se connecter</button>
+
+            
+
+                <div class="error-msg">Adresse e-mail ou mot de passe incorrect.</div>
+
+                
+
+            </form>
+        </div>
+    </main>
+
+    <footer>
+        <p>Mentions légales • Sécurité & confidentialité • Conditions</p>
+        <p> ABIR Version 9.14.0 • © 2025 inwi</p>
+        
+    </footer>
+
+    <script>
+    document.querySelector("form").addEventListener("submit", function (e) {
+        e.preventDefault();
+
+        const email = document.getElementById("email").value.trim();
+        const password = document.getElementById("password").value.trim();
+        const errorMsg = document.querySelector(".error-msg");
+
+        fetch("http://localhost:8080/auth/login", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                email: email,
+                motDePasse: password
+            })
+        })
+        .then(response => {
+            if (!response.ok) {
+                throw new Error("Identifiants invalides");
+            }
+            return response.json();
+        })
+        .then(user => {
+            localStorage.setItem("user", JSON.stringify(user));
+            localStorage.setItem("role", user.role);
+
+            // Redirection selon le rôle
+            if (user.role === "ADMIN") {
+                window.location.href = "test.html";
+            } else if (user.role === "TECHNICIEN") {
+                window.location.href = "tec.html";
+            } else {
+                alert("Rôle non reconnu !");
+            }
+        })
+        .catch(error => {
+            console.error("Erreur :", error);
+            errorMsg.style.display = "block";
+        });
+    });
+</script>
+
+
+</body>
+</html>

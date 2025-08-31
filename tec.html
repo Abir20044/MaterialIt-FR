@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Technician Dashboard</title>
+  <link rel="stylesheet" href="tec.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <div class="logout-container">
+    <button onclick="logout()" class="btn logout-btn">🔓 Se déconnecter</button>
+  </div>
+
+  <div class="container">
+    <h1>Technician Dashboard</h1>
+
+    <div class="stats">
+      <div class="stat blue">
+        <span id="totalEquip">0</span>
+        Total Equipment
+      </div>
+      <div class="stat teal">
+        <span id="onLoan">0</span>
+        On Loan
+      </div>
+      <div class="stat red">
+        <span id="notReturned">0</span>
+        Not Returned
+      </div>
+    </div>
+
+    <div class="charts">
+      <div class="chart-block">
+        <h3>Equipment Status</h3>
+        <canvas id="statusChart"></canvas>
+      </div>
+      <div class="chart-block">
+        <h3>Equipment by Type</h3>
+        <canvas id="typeChart"></canvas>
+      </div>
+    </div>
+
+    <div class="equipment-section">
+      <h3>Assigned Equipment</h3>
+      <input type="text" id="search" placeholder="🔍 Search equipment..."/>
+      <table>
+        <thead>
+          <tr>
+            <th>Type</th>
+            <th>Model</th>
+            <th>Assigned Date</th>
+            <th>Return Date</th>
+            <th>Condition</th>
+            <th>Status</th>
+            <th>Loan</th>
+          </tr>
+        </thead>
+        <tbody id="equipmentBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    function logout() {
+      localStorage.clear();
+      window.location.href = "index.html";
+    }
+
+    async function fetchStatutCount(statut) {
+      const response = await fetch(`http://localhost:8080/materiel/statut/${statut}`);
+      if (!response.ok) return [];
+      return await response.json();
+    }
+
+    async function fetchTypeCount(type) {
+      const res = await fetch(`http://localhost:8080/materiel/type/${type}`);
+      if (!res.ok) return [];
+      return await res.json();
+    }
+
+    async function fetchAllMateriels() {
+      const res = await fetch("http://localhost:8080/materiel/all");
+      if (!res.ok) return [];
+      return await res.json();
+    }
+
+    async function loadCharts() {
+      const recupere = await fetchStatutCount('RECUPERE');
+      const nonRestitue = await fetchStatutCount('NON_RESTITUE');
+
+      document.getElementById("totalEquip").innerText = recupere.length + nonRestitue.length;
+      document.getElementById("onLoan").innerText = recupere.filter(m => m.pret === true).length;
+      document.getElementById("notReturned").innerText = nonRestitue.length;
+
+      new Chart(document.getElementById('statusChart').getContext('2d'), {
+        type: 'doughnut',
+        data: {
+          labels: ['Returned', 'Not Returned'],
+          datasets: [{
+            label: 'Status',
+            data: [recupere.length, nonRestitue.length],
+            backgroundColor: ['#4caf50', '#f44336']
+          }]
+        },
+        options: {
+          responsive: true,
+          plugins: { legend: { position: 'bottom' } }
+        }
+      });
+
+      const types = ['DESKTOP', 'LAPTOP', 'IMPRIMANTE'];
+      const counts = [];
+
+      for (const type of types) {
+        const result = await fetchTypeCount(type);
+        counts.push(result.length);
+      }
+
+      new Chart(document.getElementById('typeChart').getContext('2d'), {
+        type: 'bar',
+        data: {
+          labels: types,
+          datasets: [{
+            label: 'Equipment Count',
+            data: counts,
+            backgroundColor: '#3b82f6'
+          }]
+        },
+        options: {
+          responsive: true,
+          scales: { y: { beginAtZero: true } }
+        }
+      });
+    }
+
+    async function loadTable() {
+      const tableBody = document.getElementById("equipmentBody");
+      tableBody.innerHTML = "";
+
+      const data = await fetchAllMateriels();
+      data.forEach(m => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${m.type || "-"}</td>
+          <td>${m.modele || "-"}</td>
+          <td>${m.nouvelleAffectation || "-"}</td>
+          <td>${m.dateRecuperation || "-"}</td>
+          <td>${m.etat || "-"}</td>
+          <td>${m.statut || "-"}</td>
+          <td>${m.pret ? "Yes" : "No"}</td>
+        `;
+        tableBody.appendChild(tr);
+      });
+    }
+
+    window.addEventListener('load', () => {
+      loadCharts();
+      loadTable();
+
+      const searchInput = document.getElementById("search");
+      const table = document.getElementById("equipmentBody");
+      searchInput.addEventListener("input", function () {
+        const query = this.value.toLowerCase();
+        Array.from(table.rows).forEach(row => {
+          row.style.display = row.innerText.toLowerCase().includes(query) ? "" : "none";
+        });
+      });
+    });
+  </script>
+</body>
+</html>

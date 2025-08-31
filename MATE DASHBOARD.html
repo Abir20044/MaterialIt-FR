@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Liste des Matériels</title>
+  <link rel="stylesheet" href="CSS MAT.css" />
+</head>
+<body>
+  <div class="sidebar">
+    <h2>Menu</h2>
+    <ul>
+      <li class="active">Matériels affectés</li>
+      <li>Mouvements</li>
+      <li>Historique</li>
+    </ul>
+  </div>
+
+  <div class="content">
+    <h1>Matériels affectés</h1>
+    <input type="text" id="search" placeholder="Rechercher..." />
+
+    <table id="materielTable">
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Modèle</th>
+          <th>Date d'affectation</th>
+          <th>Date de récupération</th>
+          <th>État</th>
+          <th>Statut</th>
+          <th>Prêt</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Laptop</td>
+          <td>Dell Latitude 5510</td>
+          <td>2024-01-10</td>
+          <td>2024-06-10</td>
+          <td>Bon</td>
+          <td><span class="status green">Récupéré</span></td>
+          <td>Oui</td>
+        </tr>
+        <tr>
+          <td>Desktop</td>
+          <td>HP ProDesk 400</td>
+          <td>2023-12-15</td>
+          <td>2024-03-15</td>
+          <td>Usé</td>
+          <td><span class="status green">Récupéré</span></td>
+          <td>Oui</td>
+        </tr>
+        <tr>
+          <td>Logitech</td>
+          <td>Logitech K120</td>
+          <td>2023-10-25</td>
+          <td>2024-04-25</td>
+          <td>Bon</td>
+          <td><span class="status green">Récupéré</span></td>
+          <td>Oui</td>
+        </tr>
+        <tr>
+          <td>Lenovo</td>
+          <td><strong>ThinkPad E14</strong></td>
+          <td>2023-06-08</td>
+          <td>Non restitué</td>
+          <td>En panne</td>
+          <td><span class="status red">Non</span></td>
+          <td>Non</td>
+        </tr>
+        <tr>
+          <td>Laptop</td>
+          <td>HP EliteBook 850</td>
+          <td>2023-03-20</td>
+          <td>Non restitué</td>
+          <td>Bon</td>
+          <td><span class="status red">Non</span></td>
+          <td>Non</td>
+        </tr>
+        <tr>
+          <td>Autre</td>
+          <td>Epson EcoTank ET</td>
+          <td>2024-06-10</td>
+          <td>Récupéré</td>
+          <td>Bon</td>
+          <td><span class="status green">Oui</span></td>
+          <td>Oui</td>
+        </tr>
+        <tr>
+          <td>Asticc</td>
+          <td>Epson 250Tank ET</td>
+          <td>2024-03-16</td>
+          <td>Non restitué</td>
+          <td>Prêt</td>
+          <td><span class="status blue">Restitution attendue</span></td>
+          <td>Oui</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <script>
+    const searchInput = document.getElementById("search");
+    const rows = document.querySelectorAll("#materielTable tbody tr");
+
+    searchInput.addEventListener("input", function () {
+      const query = this.value.toLowerCase();
+      rows.forEach(row => {
+        const text = row.innerText.toLowerCase();
+        row.style.display = text.includes(query) ? "" : "none";
+      });
+    });
+  </script>
+</body>
+</html>

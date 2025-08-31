@@ -1,0 +1,133 @@
+body {
+  margin: 0;
+  font-family: 'Segoe UI', sans-serif;
+  background: radial-gradient(circle at top, #1e2a38, #0c1016);
+  color: white;
+  padding: 20px;
+}
+
+.container {
+  max-width: 1100px;
+  margin: auto;
+}
+
+h1 {
+  text-align: center;
+  font-size: 2.5rem;
+  margin-bottom: 30px;
+}
+
+.stats {
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 30px;
+}
+
+.stat {
+  flex: 1;
+  padding: 20px;
+  border-radius: 12px;
+  text-align: center;
+  font-size: 1.2rem;
+}
+
+.stat span {
+  display: block;
+  font-size: 2.5rem;
+  font-weight: bold;
+}
+
+.stat.blue { background-color: #1e3a8a; }
+.stat.teal { background-color: #0f766e; }
+.stat.red { background-color: #b91c1c; }
+
+.charts {
+  display: flex;
+  gap: 30px;
+  flex-wrap: wrap;
+  margin-bottom: 30px;
+}
+
+.chart-block {
+  flex: 1;
+  background: #15202b;
+  padding: 20px;
+  border-radius: 12px;
+}
+
+.equipment-section {
+  background: #15202b;
+  padding: 20px;
+  border-radius: 12px;
+}
+
+input#search {
+  padding: 10px;
+  width: 100%;
+  margin-bottom: 15px;
+  border-radius: 8px;
+  border: none;
+  font-size: 1rem;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  color: white;
+}
+
+thead {
+  background: #1f2937;
+}
+
+th, td {
+  padding: 12px 15px;
+  border-bottom: 1px solid #2c3e50;
+  text-align: left;
+}
+
+.tag {
+  padding: 5px 10px;
+  border-radius: 20px;
+  font-size: 0.8rem;
+  font-weight: bold;
+  display: inline-block;
+}
+
+.recovered {
+  background-color: #0f766e;
+  color: white;
+}
+.logout-container {
+  display: flex;
+  justify-content: flex-end;
+  padding: 16px;
+}
+
+.logout-btn {
+  background-color: #3b82f6;
+  color: white;
+  padding: 10px 20px;
+  border: none;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+  font-size: 14px;
+  transition: background-color 0.2s ease;
+}
+
+.logout-btn:hover {
+  background-color: #2563eb;
+}
+
+
+.on-loan {
+  background-color: #2563eb;
+  color: white;
+}
+
+.not-returned {
+  background-color: #dc2626;
+  color: white;
+}

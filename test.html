@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard Admin</title>
+  <link rel="stylesheet" href="test css.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <div class="container">
+    <aside class="sidebar">
+      <div class="profile">
+        <div class="icon">👤</div>
+        <div class="role" id="roleDisplay">Admin</div>
+      </div>
+      <nav>
+        <a href="#" class="active" onclick="showSection('dashboard')">Tableau de bord</a>
+        <a href="#" onclick="showSection('materiels')">Liste des matériels</a>
+        <a href="#" onclick="showSection('techniciens')">Techniciens</a>
+        <a href="#" onclick="showSection('historique')">Historique</a>
+        <a href="#" onclick="logout()">🔓 Se déconnecter</a>
+      </nav>
+      
+    </aside>
+
+    <main class="dashboard content-section" id="dashboard">
+      <h1>Tableau de bord</h1>
+
+      <div class="cards">
+        <div class="card">Total du matériel<br /><strong>125</strong></div>
+        <div class="card">Matériel en prêt<br /><strong>25</strong></div>
+        <div class="card warning">Matériel non restitué<br /><strong>5</strong></div>
+      </div>
+
+      <div class="graphs">
+        <div class="chart-block">
+          <h3>État du stock</h3>
+          <canvas id="stockChart"></canvas>
+        </div>
+
+        <div class="chart-block">
+          <h3>Matériel par technicien</h3>
+          <canvas id="technicianChart"></canvas>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button class="btn" id="openAddModal" onclick="openAddMaterialModal()">+ Ajouter un nouveau matériel</button>
+        <button class="btn">+ Nouvelle affectation</button>
+        <button class="btn">📄 Générer rapport PDF/Excel</button>
+      </div>
+    </main>
+
+    <main class="content-section" id="materiels" style="display: none;">
+      <h1>Matériels affectés</h1>
+      <input type="text" id="search" placeholder="Rechercher..." />
+        <div style="display: flex; justify-content: flex-end; margin: 10px 0;">
+  <button type="button" onclick="openAddMaterialModal()" class="btn-add">➕ Ajouter un matériel</button>
+
+
+</div>
+
+      <table id="materielTable">
+  <thead>
+    <tr>
+      <th>Type</th>
+      <th>Modèle</th>
+      <th>Date d'affectation</th>
+      <th>Date de récupération</th>
+      <th>État</th>
+      <th>Statut</th>
+      <th>Prêt</th>
+      <th>Actions</th>
+    </tr>
+  </thead>
+  <tbody id="materielTableBody"> <!-- ⚠️ Ajoute cet id ici -->
+  </tbody>
+</table>
+
+      
+    </main>
+    <main class="content-section" id="techniciens" style="display: none;">
+  <h1>Liste des techniciens</h1>
+  <input type="text" id="searchTech" class="search-bar" placeholder="Rechercher un technicien..." />
+
+  <table id="technicienTable">
+  <thead>
+    <tr>
+      <th>Email</th>
+      <th>Mot de passe</th>
+      <th>Nom</th>
+      <th>Role</th>
+    </tr>
+  </thead>
+  <tbody>
+    <!-- Les lignes seront injectées dynamiquement via JS -->
+  </tbody>
+</table>
+
+<!-- ✅ Modale d'ajout de technicien -->
+<div class="modal" id="addTechnicienModal" style="display: none;">
+  <div class="modal-content">
+    <h2>➕ Ajouter un technicien</h2>
+
+    <input type="text" id="techNom" placeholder="Nom " required />
+    <input type="email" id="techEmail" placeholder="Email" required />
+    <input type="password" id="techPassword" placeholder="Mot de passe" required />
+
+    <select id="techRole">
+      <option value="TECHNICIEN">Technicien</option>
+      <option value="ADMIN">Admin</option>
+    </select>
+
+    <div style="margin-top: 10px;">
+      <button class="btn btn-success" onclick="addTechnicien()">Ajouter</button>
+      <button class="btn btn-danger" onclick="closeTechnicienModal()">Annuler</button>
+    </div>
+  </div>
+</div>
+
+   
+<div style="margin-top: 20px;">
+  <button class="btn" onclick="openAddTechnicienModal()">➕ Ajouter un technicien</button>
+</div>
+</main>
+ <main class="content-section" id="historique" style="display: none;">
+  <h1>Historique des actions</h1>
+  <table id="historiqueTable">
+    <thead>
+      <tr>
+  <th>Type</th>
+  <th>Modèle</th>
+  <th>Date d'affectation</th>
+  <th>Date de récupération</th>
+  <th>État</th>
+  <th>Statut</th>
+  <th>Prêt</th>
+  <th>Actions</th>
+</tr>
+
+    </thead>
+    <tbody id="historiqueBody">
+      <!-- Lignes générées dynamiquement -->
+    </tbody>
+  </table>
+</main>
+
+  <script>
+    function showSection(sectionId) {
+      document.querySelectorAll('.content-section').forEach(section => {
+        section.style.display = 'none';
+      });
+      document.getElementById(sectionId).style.display = 'block';
+    }
+
+    const stockChart = new Chart(document.getElementById('stockChart'), {
+      type: 'doughnut',
+      data: {
+        labels: ['Bon', 'Usé', 'En panne'],
+        datasets: [{
+          label: 'État',
+          data: [64, 12, 24],
+          backgroundColor: ['#4f82f7', '#f7c948', '#f75555']
+        }]
+      },
+      options: {
+        responsive: true,
+        plugins: {
+          legend: { position: 'bottom' }
+        }
+      }
+    });
+
+    const technicianChart = new Chart(document.getElementById('technicianChart'), {
+      type: 'bar',
+      data: {
+        labels: ['Ahmed', 'Léa', 'Julien', 'Sophie'],
+        datasets: [
+          {
+            label: 'Bon',
+            data: [8, 12, 9, 11],
+            backgroundColor: '#4f82f7'
+          },
+          {
+            label: 'Usé',
+            data: [4, 7, 13, 8],
+            backgroundColor: '#f7c948'
+          },
+          {
+            label: 'En panne',
+            data: [3, 5, 6, 22],
+            backgroundColor: '#f75555'
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        scales: {
+          y: { beginAtZero: true }
+        }
+      }
+    });
+
+    const searchInput = document.getElementById("search");
+    if (searchInput) {
+      const rows = document.querySelectorAll("#materielTable tbody tr");
+      searchInput.addEventListener("input", function () {
+        const query = this.value.toLowerCase();
+        rows.forEach(row => {
+          const text = row.innerText.toLowerCase();
+          row.style.display = text.includes(query) ? "" : "none";
+        });
+      });
+    }
+   function updateMaterialCounts() {
+  const totalEl = document.querySelector(".card:nth-child(1) strong");
+  const pretEl = document.querySelector(".card:nth-child(2) strong");
+  const nonRestitueEl = document.querySelector(".card:nth-child(3) strong");
+
+  const rows = document.querySelectorAll("#materielTable tbody tr");
+
+  let total = 0;
+  let pret = 0;
+  let nonRestitue = 0;
+
+  rows.forEach(row => {
+    total++;
+    const pretValue = row.children[6].textContent.trim().toLowerCase();
+    const statutText = row.children[5].textContent.trim().toLowerCase();
+
+    if (pretValue === "oui") pret++;
+    if (statutText.includes("non") || statutText.includes("restitution attendue")) nonRestitue++;
+  });
+
+  totalEl.textContent = total;
+  pretEl.textContent = pret;
+  nonRestitueEl.textContent = nonRestitue;
+}
+function deleteMaterial(id, event) {
+  if (confirm("Voulez-vous vraiment supprimer ce matériel ?")) {
+    // Appel de l'API pour supprimer le matériel
+    fetch(`http://localhost:8080/materiels/delete/${id}`, {
+      method: "DELETE"
+    })
+    .then(response => {
+      if (!response.ok) throw new Error("Erreur de suppression");
+
+      // Supprimer la ligne dans la table
+      const rowToDelete = event.target.closest("tr");  // Utilisation de event.target.closest()
+      if (rowToDelete) rowToDelete.remove(); // Supprimer la ligne
+
+      // Mettre à jour les compteurs
+      updateMaterialCounts();
+
+      // Ajouter une entrée dans l'historique
+      ajouterHistorique("Admin", `Suppression du matériel ID ${id}`);
+    })
+    .catch(error => {
+      console.error("Erreur :", error);
+      alert("Une erreur est survenue lors de la suppression.");
+    });
+  }
+}
+
+document.addEventListener("DOMContentLoaded", function () {
+  fetch("http://localhost:8080/users/all")
+    .then(response => response.json())
+    .then(users => {
+      const tbody = document.querySelector("#technicienTable tbody");
+      if (!tbody) {
+        console.error("❌ tbody introuvable : id='technicienTable'");
+        return;
+      }
+      tbody.innerHTML = ""; // Vider le tableau
+
+      users.forEach(user => {
+        if (user.role === "TECHNICIEN") {
+          const row = document.createElement("tr");
+          row.setAttribute("data-id", user.id);
+
+          row.innerHTML = `
+            <td>${user.nom}</td>
+            <td>${user.email}</td>
+            <td>0</td> <!-- À remplacer par le vrai nombre si dispo -->
+            <td><span class="status green">Disponible</span></td>
+            <td>
+              <button class="btn-action edit" onclick="editTechnician(this)">✏️</button>
+              <button class="btn-action delete" onclick="deleteTechnician(this)">🗑️</button>
+            </td>
+          `;
+
+          tbody.appendChild(row);
+        }
+      });
+    })
+    .catch(error => {
+      console.error("Erreur chargement techniciens :", error);
+    });
+});
+
+
+
+function editTechnician(id, button) {
+  console.log("✅ Bouton modifier cliqué pour ID:", id);
+  const row = button.closest("tr");
+  if (!row) {
+    console.error("❌ Impossible de trouver la ligne du tableau.");
+    return;
+  }
+
+  const cells = row.querySelectorAll("td");
+  const nom = cells[0].innerText;
+  const email = cells[1].innerText;
+  const mot_de_passe = cells[2].innerText;
+  const role = cells[3].innerText;
+
+  cells[0].innerHTML = `<input type="text" value="${nom}" />`;
+  cells[1].innerHTML = `<input type="email" value="${email}" />`;
+  cells[2].innerHTML = `<input type="text" value="${mot_de_passe}" />`;
+  cells[3].innerHTML = `
+    <select>
+      <option value="TECHNICIEN" ${role === "TECHNICIEN" ? "selected" : ""}>TECHNICIEN</option>
+      <option value="ADMIN" ${role === "ADMIN" ? "selected" : ""}>ADMIN</option>
+    </select>
+  `;
+  cells[4].innerHTML = `<button class="btn-action save" onclick="saveTechnician(${id}, this)">💾</button>`;
+}
+
+
+function saveTechnician(id, button) {
+  const row = button.closest("tr");
+  if (!row) {
+    console.error("❌ Impossible de trouver la ligne du tableau.");
+    return;
+  }
+
+  const cells = row.querySelectorAll("td");
+
+  const nom = cells[0].querySelector("input").value.trim();
+  const email = cells[1].querySelector("input").value.trim();
+  const mot_de_passe = cells[2].querySelector("input").value.trim();
+  const role = cells[3].querySelector("select").value;
+
+  const updatedUser = { nom, email, mot_de_passe, role };
+
+  fetch(`http://localhost:8080/users/update/${id}`, {
+    method: "PUT",
+    headers: {
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify(updatedUser)
+  })
+    .then(response => {
+      if (!response.ok) throw new Error("Erreur de mise à jour");
+      return response.json();
+    })
+    .then(() => {
+      // Mise à jour visuelle
+      cells[0].innerText = nom;
+      cells[1].innerText = email;
+      cells[2].innerText = mot_de_passe;
+      cells[3].innerText = role;
+      cells[4].innerHTML = `
+        <button class="btn-action edit" onclick="editTechnician(${user.id}, this)">✏️</button>
+
+        <button class="btn-action delete" onclick="deleteTechnician(${id}, this)">🗑️</button>
+      `;
+      alert("✅ Technicien mis à jour !");
+    })
+    .catch(error => {
+      console.error("❌ Erreur de mise à jour :", error);
+      alert("❌ Échec de la modification.");
+    });
+}
+
+function deleteTechnician(button) {
+  const row = button.closest("tr");
+  if (!row) {
+    console.error("❌ Impossible de trouver la ligne du tableau.");
+    return;
+  }
+
+  const id = row.getAttribute("data-id");
+  if (!id) {
+    console.error("❌ ID technicien introuvable.");
+    return;
+  }
+
+  if (confirm("❓ Supprimer ce technicien ?")) {
+    fetch(`http://localhost:8080/users/delete/${id}`, {
+      method: 'DELETE'
+    })
+    .then(response => {
+      if (response.ok) {
+        row.remove();
+        ajouterHistorique("Admin", `Suppression du technicien ID: ${id}`);
+        alert("✅ Technicien supprimé !");
+      } else {
+        alert("❌ Échec de la suppression côté serveur.");
+      }
+    })
+    .catch(error => {
+      console.error("❌ Erreur lors de la suppression :", error);
+      alert("❌ Erreur réseau.");
+    });
+  }
+}
+
+function editMaterial(id, button) {
+    const row = button.closest("tr");
+    const cells = row.querySelectorAll("td");
+
+    // Récupérer les valeurs actuelles des cellules
+    const type = prompt("Modifier le Type :", cells[0].innerText);
+    const modele = prompt("Modifier le Modèle :", cells[1].innerText);
+    const dateAffect = prompt("Modifier la Date d'affectation :", cells[2].innerText);
+    const dateRecup = prompt("Modifier la Date de récupération :", cells[3].innerText);
+    const etat = prompt("Modifier l'État :", cells[4].innerText);
+    const statut = prompt("Modifier le Statut :", cells[5].innerText);
+    const pret = prompt("Modifier le Prêt (Oui/Non) :", cells[6].innerText);
+
+    // Mise à jour des cellules avec les nouvelles valeurs
+    cells[0].innerText = type;
+    cells[1].innerText = modele;
+    cells[2].innerText = dateAffect;
+    cells[3].innerText = dateRecup;
+    cells[4].innerText = etat;
+    cells[5].innerHTML = `<span class="status ${getStatusColorClass(statut)}">${statut}</span>`;
+    cells[6].innerText = pret;
+
+    // Préparer l'objet avec les nouvelles valeurs
+    const updatedMaterial = {
+        type,
+        modele,
+        dateAffectation: dateAffect,
+        dateRecuperation: dateRecup,
+        etat,
+        statut,
+        pret: pret.toLowerCase() === "oui"
+    };
+
+    // Effectuer la requête API pour mettre à jour le matériel
+    fetch(`http://localhost:8080/materiel/update/${id}`, {
+        method: "PUT",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify(updatedMaterial)
+    })
+    .then(response => {
+        if (!response.ok) throw new Error("Erreur lors de la mise à jour");
+
+        // Ajouter à l'historique après mise à jour réussie
+        ajouterHistorique("Admin", `Modification du matériel : ${modele}`);
+    })
+    .catch(error => {
+        console.error("Erreur de mise à jour :", error);
+        alert("Erreur lors de la mise à jour du matériel.");
+    });
+}
+
+// Fonction pour déterminer la classe de couleur du statut
+function getStatusColorClass(statut) {
+    if (statut.toLowerCase().includes("non")) {
+        return "red";
+    }
+    if (statut.toLowerCase().includes("récupéré") || statut.toLowerCase().includes("restitué")) {
+        return "green";
+    }
+    return "blue"; // Classe par défaut
+}
+
+
+
+// Mets à jour les compteurs quand une ligne est ajoutée
+function addMaterial() {
+  const type = document.getElementById("newType").value;
+  const model = document.getElementById("newModel").value;
+  const affectDate = document.getElementById("newAffectDate").value;
+  const recupDate = document.getElementById("newRecupDate").value;
+  const etat = document.getElementById("newEtat").value;
+  const statut = document.getElementById("newStatut").value;
+  const pret = document.getElementById("newPret").value.toLowerCase() === "oui";
+  const technicienId = 1;
+
+  // ✅ Vérification avant d'envoyer
+  if (!type.trim()) {
+    alert("Le champ 'Type' est vide !");
+    return;
+  }
+
+  const materiel = {
+    type: type.toUpperCase(),
+    modele: model,
+    nouvelleAffectation: affectDate,
+    dateRecuperation: recupDate,
+    etat: etat.toUpperCase(),
+    statut: statut.toUpperCase(),
+    pret: pret,
+    technicienId: technicienId
+  };
+
+  console.log("📦 Tentative d'envoi :", materiel);
+
+  fetch("http://localhost:8080/materiel/create", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify(materiel)
+  })
+  .then(response => {
+    if (!response.ok) throw new Error("Erreur lors de l'ajout");
+    return response.json();
+  })
+  .then(() => {
+    closeModal();
+    location.reload();
+  })
+  .catch(error => {
+    console.error("❌ Erreur ajout matériel :", error);
+  });
+}
+
+
+// Mets à jour les compteurs au chargement initial
+document.addEventListener("DOMContentLoaded", function () {
+  updateMaterialCounts();
+});
+document.addEventListener("DOMContentLoaded", function () {
+  updateMaterialCounts();
+
+  const openAddBtn = document.getElementById("openAddBtn"); 
+  if (openAddBtn) {
+    openAddBtn.addEventListener("click", function () {
+      document.getElementById("addMaterialModal").style.display = "block";
+    });
+  }
+});
+function openAddMaterialModal() {
+  document.getElementById("addMaterialModal").style.display = "block";
+}
+
+
+function closeModal() {
+  document.getElementById("addMaterialModal").style.display = "none";
+}
+
+const searchTech = document.getElementById("searchTech");
+if (searchTech) {
+  const techRows = document.querySelectorAll("#technicienTable tbody tr");
+  searchTech.addEventListener("input", function () {
+    const query = this.value.toLowerCase();
+    techRows.forEach(row => {
+      const text = row.innerText.toLowerCase();
+      row.style.display = text.includes(query) ? "" : "none";
+    });
+  });
+}
+
+
+  function getStatusColorClass(statut) {
+    const s = statut.toLowerCase();
+    if (s.includes("récupéré") || s === "oui") return "green";
+    if (s === "non") return "red";
+    return "blue";
+  }
+
+function deleteMaterial(button) {
+  if (confirm("Voulez-vous vraiment supprimer ce matériel ?")) {
+    const row = button.closest("tr");
+    
+    if (row) {
+      const materialId = row.getAttribute("data-id");
+      row.remove();  // Suppression de la ligne du tableau
+      updateMaterialCounts();  // Mise à jour des compteurs
+
+      // Ajouter l'historique
+      ajouterHistorique("Admin", "Suppression d'un matériel");
+
+      // Masquer le message d'erreur
+      const errorMessage = document.querySelector("#error-message"); // Assurez-vous que le message d'erreur a un id unique
+      if (errorMessage) {
+        errorMessage.style.display = 'none'; // Cache le message d'erreur
+      }
+
+      // Supprimer le matériel dans la base de données via l'API DELETE
+      fetch(`http://localhost:8080/materiel/delete/${materialId}`, {
+        method: "DELETE",
+        headers: {
+          "Content-Type": "application/json"
+        }
+      })
+      .then(response => {
+        if (response.ok) {
+          console.log('Matériel supprimé du backend');
+        } else {
+          throw new Error('Erreur lors de la suppression.');
+        }
+      })
+      .catch(error => {
+        console.error("Erreur lors de la suppression:", error);
+        // Si erreur, afficher un message d'erreur
+        const errorMessage = document.querySelector("#error-message");
+        if (errorMessage) {
+          errorMessage.style.display = 'block';  // Affiche le message d'erreur
+        }
+      });
+    }
+  }
+}
+
+
+
+ function openAddTechnicienModal() {
+  document.getElementById("addTechnicienModal").style.display = "block";
+}
+
+function closeTechnicienModal() {
+  document.getElementById("addTechnicienModal").style.display = "none";
+}
+
+function addTechnicien() {
+  const nom = document.getElementById("techNom").value.trim();
+  const email = document.getElementById("techEmail").value.trim();
+  const mot_de_passe = document.getElementById("techPassword").value.trim();
+  const role = document.getElementById("techRole").value;
+
+  if (!nom || !email || !mot_de_passe) {
+    alert("Veuillez remplir tous les champs.");
+    return;
+  }
+
+  const newUser = {
+    nom,
+    email,
+    mot_de_passe,
+    role
+  };
+
+  fetch("http://localhost:8080/users/create", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify(newUser)
+  })
+    .then(response => {
+      if (!response.ok) throw new Error("Erreur lors de l'ajout");
+      return response.json();
+    })
+    .then(() => {
+      alert("Technicien ajouté avec succès !");
+      closeTechnicienModal();
+      location.reload();
+    })
+    .catch(error => {
+      console.error("Erreur ajout utilisateur :", error);
+      alert("Erreur lors de l'ajout du technicien.");
+    });
+}
+
+
+
+  const historique = [];
+
+  function ajouterHistorique(utilisateur, action) {
+    const date = new Date().toLocaleString();
+    historique.unshift({ date, utilisateur, action });
+    afficherHistorique();
+  }
+
+  function afficherHistorique() {
+    const body = document.getElementById("historiqueBody");
+    if (!body) return;
+    body.innerHTML = "";
+    historique.forEach(entry => {
+      const row = document.createElement("tr");
+      row.innerHTML = `
+        <td>${entry.date}</td>
+        <td>${entry.utilisateur}</td>
+        <td>${entry.action}</td>
+      `;
+      body.appendChild(row);
+    });
+  }
+
+  
+
+  
+  // Déconnexion : supprime les données et retourne à la page de login
+function logout() {
+  localStorage.clear();
+  window.location.href = "index.html"; // Redirige vers la page de connexion
+}
+
+// Affichage dynamique du rôle dans la sidebar
+document.addEventListener("DOMContentLoaded", function () {
+  const roleElement = document.getElementById("roleDisplay");
+  if (roleElement) {
+    roleElement.textContent = localStorage.getItem("role") || "Invité";
+  }
+});
+// 🔽 INSERTION ICI
+document.addEventListener("DOMContentLoaded", function () {
+  fetch("http://localhost:8080/materiel/all")
+    .then(response => response.json())
+    .then(data => {
+      console.log("Liste des matériels :", data);
+      const tbody = document.querySelector("#materielTableBody");
+      if (!tbody) {
+        console.error("❌ tbody introuvable : id='materielTableBody' manquant");
+        return;
+      }
+      tbody.innerHTML = ""; // Vider l'ancien contenu
+
+data.forEach(m => {
+  const statusClass = m.statut.toLowerCase().includes("non") ? "red" : "green";
+  const row = document.createElement("tr");
+  row.setAttribute("data-id", m.id); // Attribuer un ID à chaque ligne pour faciliter la suppression
+
+  row.innerHTML = `
+    <td>${m.type}</td>
+    <td>${m.modele}</td>
+    <td>${m.dateAffectation || ""}</td>
+    <td>${m.dateRecuperation || ""}</td>
+    <td>${m.etat}</td>
+    <td><span class="status ${statusClass}">${m.statut}</span></td>
+    <td>${m.pret ? "Oui" : "Non"}</td>
+    <td>
+      <button class="btn-action edit" onclick="editMaterial(${m.id}, this)">✏️</button>
+      <button class="btn-action delete" onclick="deleteMaterial(this)" data-id="${m.id}">🗑️</button>
+    </td>
+  `;
+
+  // Ajouter la ligne dans le tableau
+  tbody.appendChild(row);
+});
+
+      updateMaterialCounts();
+    })
+    .catch(error => {
+      console.error("Erreur lors du chargement des matériels :", error);
+    });
+});
+
+  </script>
+ <!-- Nouveau formulaire moderne et stylé -->
+<div id="addMaterialModal" style="display:none; position:fixed; top:50%; left:50%; transform:translate(-50%,-50%); background:white; padding:30px; box-shadow:0 10px 30px rgba(0,0,0,0.2); border-radius:12px; z-index:1000; width:90%; max-width:500px;">
+  <h2 style="text-align:center; color:#333; margin-bottom:20px;">➕ Ajouter un matériel</h2>
+  <div style="display:flex; flex-direction:column; gap:12px;">
+    <input type="text" id="newType" placeholder="Type de matériel" style="padding:10px; border-radius:6px; border:1px solid #ccc;" />
+    <input type="text" id="newModel" placeholder="Modèle" style="padding:10px; border-radius:6px; border:1px solid #ccc;" />
+    <input type="date" id="newAffectDate" style="padding:10px; border-radius:6px; border:1px solid #ccc;" />
+    <input type="text" id="newRecupDate" placeholder="Date de récupération" style="padding:10px; border-radius:6px; border:1px solid #ccc;" />
+    <input type="text" id="newEtat" placeholder="État (Bon, Usé, En panne...)" style="padding:10px; border-radius:6px; border:1px solid #ccc;" />
+    <input type="text" id="newStatut" placeholder="Statut (Récupéré, Non, Restitution...)" style="padding:10px; border-radius:6px; border:1px solid #ccc;" />
+    <input type="text" id="newPret" placeholder="Prêt (Oui / Non)" style="padding:10px; border-radius:6px; border:1px solid #ccc;" />
+    <div style="display:flex; justify-content:space-between; margin-top:15px;">
+      <button onclick="addMaterial()" style="padding:10px 20px; background-color:#4CAF50; color:white; border:none; border-radius:6px; cursor:pointer;">Ajouter</button>
+      <button onclick="closeModal()" style="padding:10px 20px; background-color:#f44336; color:white; border:none; border-radius:6px; cursor:pointer;">Annuler</button>
+    </div>
+  </div>
+</div>
+<!-- Modale Ajouter un Technicien -->
+<div id="addTechnicienModal" style="display:none; position:fixed; top:50%; left:50%; transform:translate(-50%,-50%); background:white; padding:30px; box-shadow:0 10px 30px rgba(0,0,0,0.2); border-radius:12px; z-index:1000; width:90%; max-width:500px;">
+  <h2 style="text-align:center; color:#333; margin-bottom:20px;">➕ Ajouter un technicien</h2>
+  <div style="display:flex; flex-direction:column; gap:12px;">
+    <input type="text" id="techNom" placeholder="Nom" style="padding:10px; border-radius:6px; border:1px solid #ccc;" />
+    <input type="text" id="techPrenom" placeholder="Prénom" style="padding:10px; border-radius:6px; border:1px solid #ccc;" />
+    <input type="email" id="techEmail" placeholder="Email" style="padding:10px; border-radius:6px; border:1px solid #ccc;" />
+    <input type="number" id="techNbMateriels" placeholder="Nombre de matériels" style="padding:10px; border-radius:6px; border:1px solid #ccc;" />
+    <select id="techDisponibilite" style="padding:10px; border-radius:6px; border:1px solid #ccc;">
+      <option value="Disponible">Disponible</option>
+      <option value="Occupée">Occupée</option>
+    </select>
+
+    <div style="display:flex; justify-content:space-between; margin-top:15px;">
+      <button onclick="addTechnicien()" style="padding:10px 20px; background-color:#4CAF50; color:white; border:none; border-radius:6px; cursor:pointer;">Ajouter</button>
+      <button onclick="closeTechnicienModal()" style="padding:10px 20px; background-color:#f44336; color:white; border:none; border-radius:6px; cursor:pointer;">Annuler</button>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>
